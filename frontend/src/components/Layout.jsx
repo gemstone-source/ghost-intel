@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { House, Newspaper } from '../lib/icons';
+import { House, Newspaper, Crosshair } from '../lib/icons';
 import Sidebar from './Sidebar';
 
 const NAV_ITEMS = [
   { path: '/', label: 'Dashboard', icon: House },
   { path: '/news', label: 'Security News', icon: Newspaper },
+  { path: '/cves', label: 'CVE Tracker', icon: Crosshair },
 ];
 
 function Layout({ children }) {

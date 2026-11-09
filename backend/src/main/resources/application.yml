@@ -15,7 +15,7 @@ spring:
     password: ${DB_PASSWORD:}
   jpa:
     hibernate:
-      ddl-auto: validate
+      ddl-auto: update
     show-sql: false
     properties:
       hibernate.format_sql: false
@@ -24,6 +24,29 @@ sentinel:
   api-key: ${SENTINEL_API_KEY}
   news:
     refresh-interval: 900000
+  features:
+    cve:
+      enabled: ${CVE_FEATURE_ENABLED:true}
+      extraction:
+        enabled: ${CVE_EXTRACTION_ENABLED:true}
+        batch-size: 50
+        interval-ms: 300000
+      nvd:
+        enabled: ${NVD_ENABLED:true}
+        base-url: https://services.nvd.nist.gov/rest/v2.0/cves
+        api-key: ${NVD_API_KEY:}
+        cache-ttl-hours: 24
+        request-delay-ms: 6000
+        batch-size: 20
+      epss:
+        enabled: ${EPSS_ENABLED:true}
+        all-url: https://epss.cybersecurity.com/api/v1/all
+        single-url: https://epss.cybersecurity.com/api/v1
+        refresh-cron: "0 0 6 * * ?"
+      kev:
+        enabled: ${KEV_ENABLED:true}
+        url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
+        refresh-cron: "0 30 6 * * ?"
 
 cors:
   allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}

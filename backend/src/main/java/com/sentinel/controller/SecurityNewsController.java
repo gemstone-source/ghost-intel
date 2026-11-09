@@ -4,6 +4,7 @@ import com.sentinel.model.dto.ArticleContent;
 import com.sentinel.model.dto.ExploitPoC;
 import com.sentinel.model.dto.PaginatedResponse;
 import com.sentinel.model.dto.SecurityNewsArticle;
+import com.sentinel.service.CveExtractionService;
 import com.sentinel.service.ExploitDiscoveryService;
 import com.sentinel.service.SecurityNewsService;
 import org.slf4j.Logger;
@@ -31,10 +32,14 @@ public class SecurityNewsController {
 
     private final SecurityNewsService newsService;
     private final ExploitDiscoveryService exploitService;
+    private final CveExtractionService cveExtractionService;
 
-    public SecurityNewsController(SecurityNewsService newsService, ExploitDiscoveryService exploitService) {
+    public SecurityNewsController(SecurityNewsService newsService,
+                                  ExploitDiscoveryService exploitService,
+                                  CveExtractionService cveExtractionService) {
         this.newsService = newsService;
         this.exploitService = exploitService;
+        this.cveExtractionService = cveExtractionService;
     }
 
     @GetMapping
@@ -124,6 +129,7 @@ public class SecurityNewsController {
 
         log.info("Fetching full content for article {}", id);
         ArticleContent content = newsService.fetchArticleContent(id);
+        cveExtractionService.extractFromContent(id, content.contentText());
         return ResponseEntity.ok()
             .header("X-Data-Source", "live")
             .header("Cache-Control", "no-store, no-cache, must-revalidate")

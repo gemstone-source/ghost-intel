@@ -13,6 +13,20 @@ const SOURCE_COLORS = {
   'Exploit-DB': '#ff8b94',
 };
 
+const SEV_COLORS = {
+  CRITICAL: '#ff0033',
+  HIGH: '#ff8800',
+  MEDIUM: '#ffdd00',
+  LOW: '#44aaff',
+};
+
+const SEV_BG = {
+  CRITICAL: 'rgba(255,0,51,0.15)',
+  HIGH: 'rgba(255,136,0,0.15)',
+  MEDIUM: 'rgba(255,221,0,0.15)',
+  LOW: 'rgba(68,170,255,0.15)',
+};
+
 function formatTimeAgo(timestamp) {
   if (!timestamp) return '';
   const now = new Date();
@@ -51,6 +65,7 @@ function SecurityNews() {
   const [selectedArticle, setSelectedArticle] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [articleCves, setArticleCves] = useState({});
   const pageSize = 20;
 
   useEffect(() => {
@@ -69,6 +84,7 @@ function SecurityNews() {
       const { data } = await apiClient.get(endpoint, params);
       setArticles(data.items || []);
       setTotalCount(data.totalCount || 0);
+      fetchCveBadges(data.items || []);
     } catch (err) {
       setError(err.message || 'Failed to fetch news');
     } finally {
@@ -89,6 +105,17 @@ function SecurityNews() {
       setStatus(data);
     } catch (err) {}
   }, []);
+
+  const fetchCveBadges = async (items) => {
+    if (!items || items.length === 0) return;
+    try {
+      const ids = items.map((a) => a.id).join(',');
+      const { data } = await apiClient.get('/api/cves/for-articles', { ids });
+      setArticleCves(data || {});
+    } catch (err) {
+      setArticleCves({});
+    }
+  };
 
   useEffect(() => {
     fetchSources();
@@ -340,6 +367,24 @@ function SecurityNews() {
                   >
                     {article.source}
                   </span>
+                  {articleCves[article.id]?.map((cve, ci) => (
+                    <span
+                      key={ci}
+                      title={`CVE: ${cve.cveId}${cve.cvssScore != null ? ` · CVSS ${cve.cvssScore.toFixed(1)}` : ''}${cve.epssPercentile != null ? ` · EPSS ${(cve.epssPercentile * 100).toFixed(1)}%` : ''}`}
+                      style={{
+                        padding: '2px var(--space-2)',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: cve.kevFlag ? 'rgba(255,0,51,0.15)' : SEV_BG[cve.cvssSeverity] || 'var(--bg-tertiary)',
+                        color: cve.kevFlag ? '#ff0033' : SEV_COLORS[cve.cvssSeverity] || 'var(--text-muted)',
+                        fontSize: 'var(--text-xs)',
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: 600,
+                        cursor: 'help',
+                      }}
+                    >
+                      {cve.kevFlag ? 'KEV' : cve.cvssSeverity || 'CVE'}
+                    </span>
+                  ))}
                   {article.author && (
                     <span style={{ color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>
                       {article.author}

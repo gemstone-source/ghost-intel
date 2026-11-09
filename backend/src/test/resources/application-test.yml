@@ -11,11 +11,27 @@ spring:
     hibernate:
       ddl-auto: create-drop
     show-sql: false
+  sql:
+    init:
+      mode: never
 
 sentinel:
   api-key: test-api-key
   news:
     refresh-interval: 999999999
+  features:
+    cve:
+      enabled: true
+      extraction:
+        enabled: true
+        batch-size: 10
+        interval-ms: 999999999
+      nvd:
+        enabled: false
+      epss:
+        enabled: false
+      kev:
+        enabled: false
 
 cors:
   allowed-origin: http://localhost:8080
