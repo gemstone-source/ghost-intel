@@ -24,6 +24,8 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
@@ -721,30 +723,64 @@ public class SecurityNewsService {
     }
 
     private Instant parseDate(String dateStr) {
-        if (dateStr == null || dateStr.isEmpty()) return Instant.now();
+        if (dateStr == null || dateStr.isEmpty()) {
+            log.warn("Empty pubDate, defaulting to now");
+            return Instant.now();
+        }
+
+        String trimmed = dateStr.trim();
+
+        try {
+            return Instant.parse(trimmed);
+        } catch (Exception ignored) {}
 
         String[] patterns = {
             "EEE, dd MMM yyyy HH:mm:ss zzz",
             "EEE, dd MMM yyyy HH:mm:ss Z",
+            "EEE, dd MMM yyyy HH:mm:ss XXX",
+            "EEE, dd MMM yyyy HH:mm zzz",
+            "EEE, dd MMM yyyy HH:mm Z",
+            "EEE, dd MMM yy HH:mm:ss zzz",
+            "EEE, dd MMM yy HH:mm:ss Z",
+            "EEE, dd MMM yy HH:mm:ss XXX",
+            "EEE, dd MMM yy HH:mm zzz",
+            "EEE, dd MMM yy HH:mm Z",
+            "dd MMM yyyy HH:mm:ss zzz",
+            "dd MMM yyyy HH:mm:ss Z",
+            "dd MMM yy HH:mm:ss zzz",
+            "dd MMM yy HH:mm:ss Z",
             "yyyy-MM-dd'T'HH:mm:ssXXX",
             "yyyy-MM-dd'T'HH:mm:ss'Z'",
             "yyyy-MM-dd'T'HH:mm:ssZ",
             "yyyy-MM-dd'T'HH:mm:ss.SSSXXX",
-            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"
+            "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSZ",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSSSS'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss.SSSSSSZ",
+            "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnnnXXX",
+            "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnnn'Z'",
+            "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnnnZ",
+            "yyyy-MM-dd'T'HH:mm:ss",
+            "yyyy-MM-dd HH:mm:ss",
+            "yyyy-MM-dd"
         };
 
         for (String pattern : patterns) {
             try {
                 return DateTimeFormatter.ofPattern(pattern)
                     .withLocale(Locale.ENGLISH)
-                    .parse(dateStr.trim(), Instant::from);
+                    .parse(trimmed, Instant::from);
             } catch (DateTimeParseException ignored) {}
         }
 
         try {
-            return Instant.parse(dateStr.trim());
+            return LocalDate.parse(trimmed, DateTimeFormatter.ofPattern("yyyy-MM-dd")
+                .withLocale(Locale.ENGLISH))
+                .atStartOfDay(ZoneOffset.UTC).toInstant();
         } catch (Exception ignored) {}
 
+        log.warn("Failed to parse pubDate '{}', defaulting to now", trimmed);
         return Instant.now();
     }
 
