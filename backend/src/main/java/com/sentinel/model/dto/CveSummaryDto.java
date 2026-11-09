@@ -8,5 +8,6 @@ public record CveSummaryDto(
     String cvssSeverity,
     Double cvssScore,
     Double epssPercentile,
-    boolean kevFlag
+    boolean kevFlag,
+    boolean hasPoc
 ) {}

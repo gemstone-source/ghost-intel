@@ -47,6 +47,30 @@ sentinel:
         enabled: ${KEV_ENABLED:true}
         url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
         refresh-cron: "0 30 6 * * ?"
+    poc:
+      enabled: ${POC_FEATURE_ENABLED:true}
+      discovery:
+        enabled: ${POC_DISCOVERY_ENABLED:true}
+        batch-size: 20
+        interval-ms: 1800000
+      exploit-db:
+        enabled: ${POC_EXPLOIT_DB_ENABLED:true}
+      nvd:
+        enabled: ${POC_NVD_ENABLED:true}
+        base-url: https://services.nvd.nist.gov/rest/v2.0/cves
+        api-key: ${NVD_API_KEY:}
+        request-delay-ms: 6000
+      github:
+        enabled: ${POC_GITHUB_ENABLED:true}
+        token: ${GITHUB_TOKEN:}
+        min-stars: 1
+        max-results: 5
+      nuclei:
+        enabled: ${POC_NUCLEI_ENABLED:true}
+        repo: projectdiscovery/nuclei-templates
+      metasploit:
+        enabled: ${POC_METASPLOIT_ENABLED:true}
+        repo: rapid7/metasploit-framework
 
 cors:
   allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}

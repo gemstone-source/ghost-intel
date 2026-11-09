@@ -39,6 +39,8 @@ public record CveDetailDto(
         String title,
         String url,
         String source,
-        String type
+        String type,
+        Boolean verified,
+        java.time.Instant firstSeen
     ) {}
 }

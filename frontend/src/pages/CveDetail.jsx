@@ -158,6 +158,23 @@ function CveDetail() {
         <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--space-3)' }}>
           PoC Links ({cve.pocLinks?.length || 0})
         </h2>
+        {cve.pocLinks && cve.pocLinks.length > 0 && (
+          <div style={{
+            padding: 'var(--space-3) var(--space-4)',
+            backgroundColor: 'rgba(255, 136, 0, 0.08)',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid rgba(255, 136, 0, 0.2)',
+            marginBottom: 'var(--space-4)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-3)',
+          }}>
+            <span style={{ color: '#ff8800', fontSize: 'var(--text-base)', fontWeight: 700 }}>⚠</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)' }}>
+              <strong>Unverified.</strong> Review in a sandbox. PoC links are discovered from public sources and not vetted for safety.
+            </span>
+          </div>
+        )}
         {cve.pocLinks && cve.pocLinks.length > 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
             {cve.pocLinks.map((poc) => (

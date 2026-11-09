@@ -222,3 +222,14 @@ export const Star = ({ size = 14, style, ...rest }) => (
     <path d="M12 2l2.9 6.3 6.9.6-5.2 4.6 1.6 6.8L12 17.3 5.8 20.9l1.6-6.8L2.2 8.9l6.9-.6z" />
   </svg>
 );
+export const Bug = (p) => (
+  <SvgIcon {...p}>
+    <path d="M12 8 V4" />
+    <path d="M8 5 L10 7 M16 5 L14 7" />
+    <ellipse cx="12" cy="13" rx="5" ry="7" />
+    <path d="M5 12 H2 M5 16 H2 M5 20 H3" />
+    <path d="M19 12 H22 M19 16 H22 M19 20 H21" />
+    <path d="M8 11 L10 13 M8 15 L10 15 M8 19 L10 18" />
+    <path d="M16 11 L14 13 M16 15 L14 15 M16 19 L14 18" />
+  </SvgIcon>
+);

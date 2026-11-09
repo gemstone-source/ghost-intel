@@ -66,6 +66,7 @@ function SecurityNews() {
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [articleCves, setArticleCves] = useState({});
+  const [articlePocs, setArticlePocs] = useState({});
   const pageSize = 20;
 
   useEffect(() => {
@@ -85,6 +86,7 @@ function SecurityNews() {
       setArticles(data.items || []);
       setTotalCount(data.totalCount || 0);
       fetchCveBadges(data.items || []);
+      fetchPocBadges(data.items || []);
     } catch (err) {
       setError(err.message || 'Failed to fetch news');
     } finally {
@@ -114,6 +116,17 @@ function SecurityNews() {
       setArticleCves(data || {});
     } catch (err) {
       setArticleCves({});
+    }
+  };
+
+  const fetchPocBadges = async (items) => {
+    if (!items || items.length === 0) return;
+    try {
+      const ids = items.map((a) => a.id).join(',');
+      const { data } = await apiClient.get('/api/pocs/for-articles', { ids });
+      setArticlePocs(data || {});
+    } catch (err) {
+      setArticlePocs({});
     }
   };
 
@@ -370,7 +383,7 @@ function SecurityNews() {
                   {articleCves[article.id]?.map((cve, ci) => (
                     <span
                       key={ci}
-                      title={`CVE: ${cve.cveId}${cve.cvssScore != null ? ` · CVSS ${cve.cvssScore.toFixed(1)}` : ''}${cve.epssPercentile != null ? ` · EPSS ${(cve.epssPercentile * 100).toFixed(1)}%` : ''}`}
+                      title={`CVE: ${cve.cveId}${cve.cvssScore != null ? ` · CVSS ${cve.cvssScore.toFixed(1)}` : ''}${cve.epssPercentile != null ? ` · EPSS ${(cve.epssPercentile * 100).toFixed(1)}%` : ''}${cve.hasPoc ? ' · PoC available' : ''}`}
                       style={{
                         padding: '2px var(--space-2)',
                         borderRadius: 'var(--radius-sm)',
@@ -385,6 +398,23 @@ function SecurityNews() {
                       {cve.kevFlag ? 'KEV' : cve.cvssSeverity || 'CVE'}
                     </span>
                   ))}
+                  {articlePocs[article.id] && (
+                    <span
+                      title="PoC available — unverified, review in a sandbox"
+                      style={{
+                        padding: '2px var(--space-2)',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'rgba(255, 136, 0, 0.12)',
+                        color: '#ff8800',
+                        fontSize: 'var(--text-xs)',
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: 600,
+                        cursor: 'help',
+                      }}
+                    >
+                      PoC
+                    </span>
+                  )}
                   {article.author && (
                     <span style={{ color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>
                       {article.author}

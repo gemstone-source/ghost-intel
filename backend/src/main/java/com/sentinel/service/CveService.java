@@ -31,6 +31,7 @@ public class CveService {
     private final ArticleCveRepository articleCveRepository;
     private final NewsArticleRepository newsArticleRepository;
     private final ArticleExploitRepository exploitRepository;
+    private final PoCRepository pocRepository;
     private final NvdEnrichmentService nvdEnrichmentService;
     private final EpssEnrichmentService epssEnrichmentService;
     private final KevEnrichmentService kevEnrichmentService;
@@ -40,6 +41,7 @@ public class CveService {
                       ArticleCveRepository articleCveRepository,
                       NewsArticleRepository newsArticleRepository,
                       ArticleExploitRepository exploitRepository,
+                      PoCRepository pocRepository,
                       NvdEnrichmentService nvdEnrichmentService,
                       EpssEnrichmentService epssEnrichmentService,
                       KevEnrichmentService kevEnrichmentService,
@@ -48,6 +50,7 @@ public class CveService {
         this.articleCveRepository = articleCveRepository;
         this.newsArticleRepository = newsArticleRepository;
         this.exploitRepository = exploitRepository;
+        this.pocRepository = pocRepository;
         this.nvdEnrichmentService = nvdEnrichmentService;
         this.epssEnrichmentService = epssEnrichmentService;
         this.kevEnrichmentService = kevEnrichmentService;
@@ -105,10 +108,30 @@ public class CveService {
                 e.getId(), e.getTitle(), e.getLink(), e.getSource(), e.getPublishedAt()))
             .toList();
 
-        List<CveDetailDto.PocLinkDto> pocLinks = articleIds.stream()
+        List<CveDetailDto.PocLinkDto> pocLinks = new ArrayList<>();
+
+        // PoC links from the pocs table (Phase 2 — link-only)
+        try {
+            for (var poc : pocRepository.findByCveIdOrderByFirstSeenDesc(cve.getId())) {
+                pocLinks.add(new CveDetailDto.PocLinkDto(
+                    poc.getId(), poc.getTitle(), poc.getUrl(),
+                    poc.getSource(), "POC", poc.isVerified(), poc.getFirstSeen()
+                ));
+            }
+        } catch (Exception e) {
+            log.debug("Failed to fetch PoC links for {}: {}", cve.getId(), e.getMessage());
+        }
+
+        // PoC links from article_exploits (Phase 1 — existing)
+        articleIds.stream()
             .flatMap(aid -> exploitRepository.findByArticleIdOrderByRatingDesc(aid).stream())
             .map(e -> new CveDetailDto.PocLinkDto(
-                e.getId(), e.getExploitTitle(), e.getExploitUrl(), e.getSource(), e.getType()))
+                e.getId(), e.getExploitTitle(), e.getExploitUrl(), e.getSource(), e.getType(),
+                null, e.getIndexedAt()))
+            .distinct()
+            .forEach(pocLinks::add);
+
+        List<CveDetailDto.PocLinkDto> limitedPocLinks = pocLinks.stream()
             .distinct()
             .limit(50)
             .toList();
@@ -120,7 +143,7 @@ public class CveService {
             cve.getEpssScore(), cve.getEpssPercentile(),
             cve.isKevFlag(), cve.getKevDateAdded(), cve.getKevDueDate(),
             cve.getDescription(), cve.getPublished(), cve.getLastEnriched(),
-            firstSeen, linkedArticles, pocLinks
+            firstSeen, linkedArticles, limitedPocLinks
         );
     }
 
@@ -181,7 +204,14 @@ public class CveService {
     private CveDto toDto(CveEntity cve, Set<String> articlesWithExploits) {
         List<String> articleIds = articleCveRepository.findArticleIdsByCveId(cve.getId());
         int articleCount = articleIds.size();
-        boolean hasPoc = articleIds.stream().anyMatch(articlesWithExploits::contains);
+        boolean hasExploitPoC = articleIds.stream().anyMatch(articlesWithExploits::contains);
+        boolean hasPocEntry = false;
+        try {
+            hasPocEntry = pocRepository.existsByCveId(cve.getId());
+        } catch (Exception e) {
+            log.debug("Failed to check pocs for {}: {}", cve.getId(), e.getMessage());
+        }
+        boolean hasPoc = hasExploitPoC || hasPocEntry;
         Instant firstSeen = articleCveRepository.findFirstSeenByCveId(cve.getId());
         return new CveDto(
             cve.getId(), cve.getCvssScore(), cve.getCvssSeverity(),
@@ -193,9 +223,15 @@ public class CveService {
     }
 
     private CveSummaryDto toSummary(CveEntity cve) {
+        boolean hasPoc = false;
+        try {
+            hasPoc = pocRepository.existsByCveId(cve.getId());
+        } catch (Exception e) {
+            log.debug("Failed to check pocs for summary {}: {}", cve.getId(), e.getMessage());
+        }
         return new CveSummaryDto(
             cve.getId(), cve.getCvssSeverity(), cve.getCvssScore(),
-            cve.getEpssPercentile(), cve.isKevFlag()
+            cve.getEpssPercentile(), cve.isKevFlag(), hasPoc
         );
     }
 
