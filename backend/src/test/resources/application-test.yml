@@ -1,0 +1,27 @@
+server:
+  port: 0
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:sentinel-test;MODE=LEGACY;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+sentinel:
+  api-key: test-api-key
+  news:
+    refresh-interval: 999999999
+
+cors:
+  allowed-origin: http://localhost:8080
+
+logging:
+  level:
+    com.sentinel: WARN
+    org.springframework.web: WARN
+    org.springframework.security: WARN
