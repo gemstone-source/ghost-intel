@@ -65,11 +65,11 @@ abstract class SmokeTestBase {
                     "art-" + idx,
                     source + " article " + i + " — vulnerability disclosure",
                     "https://example.com/" + source.replaceAll("\\s+", "-") + "/" + i,
-                    "Description for article " + idx + " mentioning CVE-2026-1234.",
+                    "Description for article " + idx + " mentioning a critical vulnerability.",
                     source,
                     "author-" + idx,
                     base.minusSeconds(3600L * idx),
-                    List.of("vulnerability", "CVE")
+                    List.of("vulnerability", "security")
                 ));
                 idx++;
             }
