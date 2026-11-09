@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import LoadingSpinner from '../components/LoadingSpinner';
+import ExploitSection from '../components/ExploitSection';
 
 const SEVERITY_COLORS = {
   CRITICAL: '#ff0033',
@@ -23,6 +24,7 @@ function CveDetail() {
   const [cve, setCve] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [pocExpanded, setPocExpanded] = useState(true);
 
   const fetchDetail = useCallback(async () => {
     try {
@@ -176,23 +178,22 @@ function CveDetail() {
           </div>
         )}
         {cve.pocLinks && cve.pocLinks.length > 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-            {cve.pocLinks.map((poc) => (
-              <div key={poc.id} style={{ padding: 'var(--space-3) var(--space-4)', backgroundColor: 'var(--bg-secondary)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-primary)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-3)' }}>
-                  <span style={{ color: 'var(--text-primary)', fontSize: 'var(--text-sm)', fontWeight: 600 }}>
-                    {poc.title}
-                  </span>
-                  <span style={{ padding: '2px var(--space-2)', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg-tertiary)', color: 'var(--text-muted)', fontSize: 'var(--text-xs)', fontFamily: 'var(--font-mono)' }}>
-                    {poc.source}
-                  </span>
-                </div>
-                <a href={poc.url} target="_blank" rel="noopener noreferrer" style={{ color: 'var(--accent-cyan)', fontSize: 'var(--text-xs)', textDecoration: 'none', display: 'block', marginTop: 'var(--space-1)' }}>
-                  {poc.url} ↗
-                </a>
-              </div>
-            ))}
-          </div>
+          <ExploitSection
+            exploits={cve.pocLinks.map((poc) => ({
+              id: poc.id,
+              title: poc.title || poc.url,
+              url: poc.url,
+              source: poc.source,
+              description: null,
+              rating: 0,
+              author: null,
+              publishedAt: poc.firstSeen,
+              language: null,
+              type: poc.type || 'POC',
+            }))}
+            expanded={pocExpanded}
+            onToggle={() => setPocExpanded((prev) => !prev)}
+          />
         ) : (
           <p style={{ color: 'var(--text-muted)', fontSize: 'var(--text-sm)' }}>No PoC links found. (Links only — PoC code is never downloaded or stored.)</p>
         )}

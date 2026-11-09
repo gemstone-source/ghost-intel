@@ -8,10 +8,12 @@ import com.sentinel.repository.*;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -23,7 +25,8 @@ import java.util.*;
  *
  * <ol>
  *   <li><b>Exploit-DB</b> — exploits already ingested in {@code article_exploits},
- *       linked to CVEs via {@code article_cves}.</li>
+ *       linked to CVEs via {@code article_cves}. Backfills stars + language
+ *       from the existing exploit metadata.</li>
  *   <li><b>NVD references</b> — NVD API 2.0 reference tags containing "Exploit".</li>
  *   <li><b>GitHub</b> — repository search by CVE ID (metadata + URL only).</li>
  *   <li><b>Nuclei</b> — GitHub code search in the nuclei-templates repo.</li>
@@ -32,6 +35,8 @@ import java.util.*;
  *
  * <p>All discovery is behind {@code sentinel.features.poc.*} flags and wrapped
  * in try/catch so failures never crash the app or block article ingestion.
+ * GitHub API rate limits (403/429) are handled by backing off and logging a
+ * warning — discovery resumes on the next scheduled cycle.
  */
 @Service
 public class PoCDiscoveryService {
@@ -45,6 +50,8 @@ public class PoCDiscoveryService {
     private final ArticleCveRepository articleCveRepository;
     private final ArticleExploitRepository exploitRepository;
     private final PoCFeatureProperties props;
+
+    private volatile Instant githubRateLimitedUntil = Instant.MIN;
 
     public PoCDiscoveryService(WebClient.Builder webClientBuilder,
                                ObjectMapper objectMapper,
@@ -66,6 +73,20 @@ public class PoCDiscoveryService {
 
     private boolean isEnabled() {
         return props.isEnabled() && props.getDiscovery().isEnabled();
+    }
+
+    private boolean isGithubRateLimited() {
+        return Instant.now().isBefore(githubRateLimitedUntil);
+    }
+
+    private void handleGithubRateLimit(Exception e) {
+        if (e instanceof WebClientResponseException wce) {
+            HttpStatusCode status = wce.getStatusCode();
+            if (status.value() == 403 || status.value() == 429) {
+                githubRateLimitedUntil = Instant.now().plus(Duration.ofMinutes(5));
+                log.warn("GitHub API rate limited ({}). Backing off until {}.", status.value(), githubRateLimitedUntil);
+            }
+        }
     }
 
     /**
@@ -157,19 +178,19 @@ public class PoCDiscoveryService {
         if (props.getNvd().isEnabled()) {
             found += discoverFromNvd(cveId, now);
         }
-        if (props.getGithub().isEnabled()) {
+        if (props.getGithub().isEnabled() && !isGithubRateLimited()) {
             found += discoverFromGitHub(cveId, now);
         }
-        if (props.getNuclei().isEnabled()) {
+        if (props.getNuclei().isEnabled() && !isGithubRateLimited()) {
             found += discoverFromNuclei(cveId, now);
         }
-        if (props.getMetasploit().isEnabled()) {
+        if (props.getMetasploit().isEnabled() && !isGithubRateLimited()) {
             found += discoverFromMetasploit(cveId, now);
         }
         return found;
     }
 
-    // --- Source 1: Exploit-DB (from article_exploits) ---
+    // --- Source 1: Exploit-DB (from article_exploits — backfill stars + language) ---
 
     private int discoverFromExploitDb(String cveId, Instant now) {
         try {
@@ -188,6 +209,8 @@ public class PoCDiscoveryService {
                     pocRepository.save(new PoCEntity(
                         id, cveId, "EXPLOIT_DB", url,
                         truncate(exploit.getExploitTitle(), 500),
+                        exploit.getRating(),
+                        exploit.getLanguage(),
                         now, false
                     ));
                     found++;
@@ -238,6 +261,7 @@ public class PoCDiscoveryService {
                 pocRepository.save(new PoCEntity(
                     id, cveId, source, url,
                     truncate(ref.path("source").asText(""), 500),
+                    0, null,
                     now, false
                 ));
                 found++;
@@ -289,15 +313,18 @@ public class PoCDiscoveryService {
                 if (pocRepository.existsById(id)) continue;
 
                 String desc = item.path("description").asText("");
+                String lang = item.path("language").asText(null);
                 pocRepository.save(new PoCEntity(
                     id, cveId, "GITHUB", url,
                     truncate(name + (desc.isEmpty() ? "" : " — " + desc), 500),
+                    stars, lang,
                     now, false
                 ));
                 found++;
             }
             return found;
         } catch (Exception e) {
+            handleGithubRateLimit(e);
             log.debug("GitHub PoC discovery failed for {}: {}", cveId, e.getMessage());
             return 0;
         }
@@ -307,14 +334,14 @@ public class PoCDiscoveryService {
 
     private int discoverFromNuclei(String cveId, Instant now) {
         return discoverFromGitHubCodeSearch(cveId, "NUCLEI",
-            props.getNuclei().getRepo(), "https://github.com/", now);
+            props.getNuclei().getRepo(), now);
     }
 
     // --- Source 5: Metasploit modules (GitHub code search) ---
 
     private int discoverFromMetasploit(String cveId, Instant now) {
         return discoverFromGitHubCodeSearch(cveId, "METASPLOIT",
-            props.getMetasploit().getRepo(), "https://github.com/", now);
+            props.getMetasploit().getRepo(), now);
     }
 
     /**
@@ -322,7 +349,7 @@ public class PoCDiscoveryService {
      * Requires a GitHub token (code search API needs auth). Fail-soft if no token.
      */
     private int discoverFromGitHubCodeSearch(String cveId, String sourceLabel,
-                                             String repo, String baseUrl, Instant now) {
+                                             String repo, Instant now) {
         String token = props.getGithub().getToken();
         if (token == null || token.isBlank()) {
             log.debug("Skipping {} PoC discovery for {}: no GitHub token", sourceLabel, cveId);
@@ -355,15 +382,18 @@ public class PoCDiscoveryService {
                 String id = deterministicId(sourceLabel, htmlUrl);
                 if (pocRepository.existsById(id)) continue;
 
+                String lang = inferLanguageFromPath(path);
                 pocRepository.save(new PoCEntity(
                     id, cveId, sourceLabel, htmlUrl,
                     truncate(repo + "/" + path, 500),
+                    0, lang,
                     now, false
                 ));
                 found++;
             }
             return found;
         } catch (Exception e) {
+            handleGithubRateLimit(e);
             log.debug("{} PoC discovery failed for {}: {}", sourceLabel, cveId, e.getMessage());
             return 0;
         }
@@ -389,6 +419,23 @@ public class PoCDiscoveryService {
             log.debug("NVD fetch failed for PoC discovery {}: {}", cveId, e.getMessage());
             return null;
         }
+    }
+
+    static String inferLanguageFromPath(String path) {
+        if (path == null || path.isEmpty()) return null;
+        if (path.endsWith(".py")) return "Python";
+        if (path.endsWith(".rb")) return "Ruby";
+        if (path.endsWith(".go")) return "Go";
+        if (path.endsWith(".rs")) return "Rust";
+        if (path.endsWith(".c") || path.endsWith(".h")) return "C";
+        if (path.endsWith(".cpp") || path.endsWith(".cc")) return "C++";
+        if (path.endsWith(".java")) return "Java";
+        if (path.endsWith(".js") || path.endsWith(".mjs")) return "JavaScript";
+        if (path.endsWith(".ts")) return "TypeScript";
+        if (path.endsWith(".sh") || path.endsWith(".bash")) return "Shell";
+        if (path.endsWith(".yml") || path.endsWith(".yaml")) return "YAML";
+        if (path.endsWith(".php")) return "PHP";
+        return null;
     }
 
     static String deterministicId(String source, String url) {

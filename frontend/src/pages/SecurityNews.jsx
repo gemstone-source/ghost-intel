@@ -398,9 +398,9 @@ function SecurityNews() {
                       {cve.kevFlag ? 'KEV' : cve.cvssSeverity || 'CVE'}
                     </span>
                   ))}
-                  {articlePocs[article.id] && (
+                  {articlePocs[article.id] > 0 && (
                     <span
-                      title="PoC available — unverified, review in a sandbox"
+                      title={`${articlePocs[article.id]} PoC${articlePocs[article.id] !== 1 ? 's' : ''} available — unverified, review in a sandbox`}
                       style={{
                         padding: '2px var(--space-2)',
                         borderRadius: 'var(--radius-sm)',
@@ -412,7 +412,7 @@ function SecurityNews() {
                         cursor: 'help',
                       }}
                     >
-                      PoC
+                      {articlePocs[article.id]} PoC
                     </span>
                   )}
                   {article.author && (

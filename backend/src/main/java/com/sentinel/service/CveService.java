@@ -205,9 +205,11 @@ public class CveService {
         List<String> articleIds = articleCveRepository.findArticleIdsByCveId(cve.getId());
         int articleCount = articleIds.size();
         boolean hasExploitPoC = articleIds.stream().anyMatch(articlesWithExploits::contains);
+        long pocCount = 0;
         boolean hasPocEntry = false;
         try {
-            hasPocEntry = pocRepository.existsByCveId(cve.getId());
+            pocCount = pocRepository.countByCveId(cve.getId());
+            hasPocEntry = pocCount > 0;
         } catch (Exception e) {
             log.debug("Failed to check pocs for {}: {}", cve.getId(), e.getMessage());
         }
@@ -218,20 +220,22 @@ public class CveService {
             cve.getEpssScore(), cve.getEpssPercentile(),
             cve.isKevFlag(), cve.getKevDateAdded(), cve.getKevDueDate(),
             cve.getDescription(), cve.getPublished(), cve.getLastEnriched(),
-            firstSeen, articleCount, hasPoc
+            firstSeen, articleCount, hasPoc, (int) pocCount
         );
     }
 
     private CveSummaryDto toSummary(CveEntity cve) {
+        long pocCount = 0;
         boolean hasPoc = false;
         try {
-            hasPoc = pocRepository.existsByCveId(cve.getId());
+            pocCount = pocRepository.countByCveId(cve.getId());
+            hasPoc = pocCount > 0;
         } catch (Exception e) {
             log.debug("Failed to check pocs for summary {}: {}", cve.getId(), e.getMessage());
         }
         return new CveSummaryDto(
             cve.getId(), cve.getCvssSeverity(), cve.getCvssScore(),
-            cve.getEpssPercentile(), cve.isKevFlag(), hasPoc
+            cve.getEpssPercentile(), cve.isKevFlag(), hasPoc, (int) pocCount
         );
     }
 

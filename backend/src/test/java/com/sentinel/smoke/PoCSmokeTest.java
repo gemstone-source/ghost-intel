@@ -66,13 +66,15 @@ class PoCSmokeTest extends SmokeTestBase {
         pocRepository.save(new PoCEntity(
             "poc-1", "CVE-2026-9999", "GITHUB",
             "https://github.com/example/cve-2026-9999",
-            "example/cve-2026-9999 — PoC exploit", now, false
+            "example/cve-2026-9999 — PoC exploit",
+            42, "Python", now, false
         ));
 
         pocRepository.save(new PoCEntity(
             "poc-2", "CVE-2026-9999", "EXPLOIT_DB",
             "https://www.exploit-db.com/exploits/12345",
-            "Exploit-DB EDB-12345", now, false
+            "Exploit-DB EDB-12345",
+            0, null, now, false
         ));
     }
 
@@ -159,12 +161,12 @@ class PoCSmokeTest extends SmokeTestBase {
     }
 
     @Nested
-    @DisplayName("GET /api/pocs/for-articles — batch PoC availability")
+    @DisplayName("GET /api/pocs/for-articles — batch PoC counts")
     class ForArticles {
 
         @Test
-        @DisplayName("returns PoC availability keyed by article ID")
-        void returnsPocAvailability() throws Exception {
+        @DisplayName("returns PoC count keyed by article ID")
+        void returnsPocCount() throws Exception {
             String body = mockMvc.perform(get("/api/pocs/for-articles")
                     .param("ids", "art-poc-1")
                     .header(API_KEY_HEADER, API_KEY))
@@ -173,7 +175,7 @@ class PoCSmokeTest extends SmokeTestBase {
 
             var root = parseJson(body);
             assert root.has("art-poc-1") : "missing article key";
-            assert root.get("art-poc-1").asBoolean() : "should have PoC";
+            assert root.get("art-poc-1").asInt() == 2 : "should have 2 PoCs";
         }
 
         @Test

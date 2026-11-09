@@ -9,5 +9,6 @@ public record CveSummaryDto(
     Double cvssScore,
     Double epssPercentile,
     boolean kevFlag,
-    boolean hasPoc
+    boolean hasPoc,
+    int pocCount
 ) {}

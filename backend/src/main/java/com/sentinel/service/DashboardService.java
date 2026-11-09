@@ -3,6 +3,7 @@ package com.sentinel.service;
 import com.sentinel.model.dto.DashboardMetrics;
 import com.sentinel.model.dto.DashboardOverview;
 import com.sentinel.model.dto.SecurityNewsArticle;
+import com.sentinel.repository.PoCRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -19,9 +20,11 @@ public class DashboardService {
     private static final Logger log = LoggerFactory.getLogger(DashboardService.class);
 
     private final SecurityNewsService newsService;
+    private final PoCRepository pocRepository;
 
-    public DashboardService(SecurityNewsService newsService) {
+    public DashboardService(SecurityNewsService newsService, PoCRepository pocRepository) {
         this.newsService = newsService;
+        this.pocRepository = pocRepository;
     }
 
     public DashboardOverview getOverview() {
@@ -63,9 +66,16 @@ public class DashboardService {
                 Collectors.summingInt(a -> 1)
             ));
 
-        log.debug("Dashboard overview: {} total articles, {} sources, {} today, {} this week",
-            totalArticles, totalSources, articlesToday, articlesThisWeek);
+        int pocsThisWeek = 0;
+        try {
+            pocsThisWeek = (int) pocRepository.countByFirstSeenAfter(weekAgo);
+        } catch (Exception e) {
+            log.debug("Failed to count PoCs this week: {}", e.getMessage());
+        }
 
-        return new DashboardOverview(metrics, recentArticles, articlesBySource);
+        log.debug("Dashboard overview: {} total articles, {} sources, {} today, {} this week, {} PoCs this week",
+            totalArticles, totalSources, articlesToday, articlesThisWeek, pocsThisWeek);
+
+        return new DashboardOverview(metrics, recentArticles, articlesBySource, pocsThisWeek);
     }
 }

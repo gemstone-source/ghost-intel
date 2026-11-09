@@ -234,7 +234,11 @@ function CveTracker() {
                       ) : '—'}
                     </td>
                     <td style={tdStyle}>
-                      {cve.hasPoc ? (
+                      {cve.pocCount > 0 ? (
+                        <span style={{ color: 'var(--accent-cyan)', fontSize: 'var(--text-xs)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
+                          {cve.pocCount}
+                        </span>
+                      ) : cve.hasPoc ? (
                         <span style={{ color: 'var(--accent-cyan)', fontSize: 'var(--text-xs)' }}>✓ Yes</span>
                       ) : '—'}
                     </td>

@@ -22,5 +22,6 @@ public record CveDto(
     Instant lastEnriched,
     Instant firstSeen,
     int articleCount,
-    boolean hasPoc
+    boolean hasPoc,
+    int pocCount
 ) {}

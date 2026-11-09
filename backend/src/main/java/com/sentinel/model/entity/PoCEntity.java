@@ -35,6 +35,12 @@ public class PoCEntity {
     @Column(length = 500)
     private String title;
 
+    @Column(nullable = false)
+    private int stars = 0;
+
+    @Column(length = 50)
+    private String language;
+
     @Column(name = "first_seen", nullable = false)
     private Instant firstSeen;
 
@@ -44,12 +50,15 @@ public class PoCEntity {
     protected PoCEntity() {}
 
     public PoCEntity(String id, String cveId, String source, String url,
-                     String title, Instant firstSeen, boolean verified) {
+                     String title, int stars, String language,
+                     Instant firstSeen, boolean verified) {
         this.id = id;
         this.cveId = cveId;
         this.source = source;
         this.url = url;
         this.title = title;
+        this.stars = stars;
+        this.language = language;
         this.firstSeen = firstSeen;
         this.verified = verified;
     }
@@ -59,6 +68,8 @@ public class PoCEntity {
     public String getSource() { return source; }
     public String getUrl() { return url; }
     public String getTitle() { return title; }
+    public int getStars() { return stars; }
+    public String getLanguage() { return language; }
     public Instant getFirstSeen() { return firstSeen; }
     public boolean isVerified() { return verified; }
 

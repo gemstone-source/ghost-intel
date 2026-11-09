@@ -95,7 +95,7 @@ public class PoCController {
     }
 
     @GetMapping("/for-articles")
-    public ResponseEntity<Map<String, Boolean>> getPocsForArticles(
+    public ResponseEntity<Map<String, Integer>> getPocsForArticles(
             @RequestParam String ids) {
 
         if (ids == null || ids.isBlank()) {
@@ -107,13 +107,16 @@ public class PoCController {
             .limit(MAX_BATCH_IDS)
             .toList();
 
-        Map<String, Boolean> result = new HashMap<>();
+        Map<String, Integer> result = new HashMap<>();
         for (String articleId : articleIds) {
             List<String> cveIds = articleCveRepository.findCveIdsByArticleId(articleId);
             if (cveIds.isEmpty()) continue;
-            boolean hasPoc = cveIds.stream().anyMatch(cveId -> pocRepository.existsByCveId(cveId));
-            if (hasPoc) {
-                result.put(articleId, true);
+            int totalPocs = 0;
+            for (String cveId : cveIds) {
+                totalPocs += (int) pocRepository.countByCveId(cveId);
+            }
+            if (totalPocs > 0) {
+                result.put(articleId, totalPocs);
             }
         }
         return ResponseEntity.ok()
@@ -152,7 +155,8 @@ public class PoCController {
     private PoCDto toDto(com.sentinel.model.entity.PoCEntity e) {
         return new PoCDto(
             e.getId(), e.getCveId(), e.getSource(),
-            e.getUrl(), e.getTitle(), e.getFirstSeen(), e.isVerified()
+            e.getUrl(), e.getTitle(), e.getStars(), e.getLanguage(),
+            e.getFirstSeen(), e.isVerified()
         );
     }
 

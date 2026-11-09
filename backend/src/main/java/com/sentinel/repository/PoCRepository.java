@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 
 @Repository
@@ -25,4 +26,7 @@ public interface PoCRepository extends JpaRepository<PoCEntity, String> {
 
     @Query("SELECT DISTINCT p.cveId FROM PoCEntity p WHERE p.cveId IN :cveIds")
     List<String> findCveIdsWithPocs(@Param("cveIds") List<String> cveIds);
+
+    @Query("SELECT COUNT(p) FROM PoCEntity p WHERE p.firstSeen >= :since")
+    long countByFirstSeenAfter(@Param("since") Instant since);
 }

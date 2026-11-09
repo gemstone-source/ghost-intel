@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 
 /**
- * PoC row for the PoC Feed page and CVE detail PoC links.
+ * PoC row for CVE detail PoC links and dashboard widgets.
  * Link-only: contains URL + metadata, never PoC code.
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -15,6 +15,8 @@ public record PoCDto(
     String source,
     String url,
     String title,
+    int stars,
+    String language,
     Instant firstSeen,
     boolean verified
 ) {}
