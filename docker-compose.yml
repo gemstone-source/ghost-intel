@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sentinel-backend
+    ports:
+      - "8081:8081"
+    volumes:
+      - sentinel-data:/app/data
+    environment:
+      - SENTINEL_API_KEY=sentinel-dashboard-key-2024
+      - CORS_ALLOWED_ORIGIN=http://localhost:8080
+    networks:
+      - sentinel-net
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sentinel-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - sentinel-net
+    restart: unless-stopped
+
+volumes:
+  sentinel-data:
+    driver: local
+
+networks:
+  sentinel-net:
+    driver: bridge

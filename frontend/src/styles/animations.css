@@ -1,0 +1,212 @@
+/* ============================================================
+   SENTINEL CTI Dashboard — Animations
+   Cyberpunk: scanlines, neon glow, glitch, pulse
+   All motion guarded by prefers-reduced-motion.
+   ============================================================ */
+
+/* ---- Reduced motion: render final state, disable animation ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scan-line sweep animation */
+@keyframes scanlineSweep {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.scanline-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--scanline-sweep-color, rgba(0, 255, 65, 0.10)),
+    var(--scanline-sweep-color, rgba(0, 255, 65, 0.22)),
+    var(--scanline-sweep-color, rgba(0, 255, 65, 0.10)),
+    transparent
+  );
+  animation: scanlineSweep 8s linear infinite;
+  pointer-events: none;
+  z-index: 9998;
+}
+
+:root[data-theme="dark"] {
+  --scanline-sweep-color: rgba(230, 0, 0, 0.10);
+}
+
+:root[data-theme="light"] {
+  --scanline-sweep-color: transparent;
+}
+
+/* Pulse animation for live indicators */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* Neon glow pulse for critical (red) items */
+@keyframes glowPulseRed {
+  0%, 100% { box-shadow: 0 0 5px rgba(255, 51, 51, 0.25); }
+  50% { box-shadow: 0 0 22px rgba(255, 51, 51, 0.55); }
+}
+
+.glow-pulse-red {
+  animation: glowPulseRed 2s ease-in-out infinite;
+}
+
+/* Neon glow pulse for primary (green) items */
+@keyframes glowPulseCyan {
+  0%, 100% { box-shadow: 0 0 5px rgba(0, 255, 65, 0.25); }
+  50% { box-shadow: 0 0 22px rgba(0, 255, 65, 0.55); }
+}
+
+.glow-pulse-cyan {
+  animation: glowPulseCyan 2s ease-in-out infinite;
+}
+
+/* Glitch animation (subtle, hover-triggered) */
+@keyframes glitchSkew {
+  0% { transform: skewX(0deg); }
+  20% { transform: skewX(1.5deg); }
+  40% { transform: skewX(-1deg); }
+  60% { transform: skewX(0.5deg); }
+  80% { transform: skewX(-0.5deg); }
+  100% { transform: skewX(0deg); }
+}
+
+@keyframes glitchOffset {
+  0%, 100% { text-shadow: 0 0 6px rgba(0, 255, 65, 0.7); }
+  25% { text-shadow: -1px 0 rgba(255, 51, 51, 0.8), 1px 0 rgba(0, 255, 65, 0.8); }
+  50% { text-shadow: 1px 0 rgba(255, 51, 51, 0.8), -1px 0 rgba(0, 255, 65, 0.8); }
+  75% { text-shadow: -1px 0 rgba(0, 255, 65, 0.8), 1px 0 rgba(255, 51, 51, 0.6); }
+}
+
+.glitch:hover {
+  animation: glitchSkew 300ms ease-in-out;
+}
+.glitch {
+  animation: glitchOffset 4s steps(1, end) infinite;
+}
+
+:root[data-theme="light"] .glitch {
+  animation: none;
+}
+:root[data-theme="light"] .glitch:hover {
+  animation: none;
+}
+
+/* Neon text glow utility */
+.neon-text {
+  text-shadow: var(--neon-text-primary);
+}
+.neon-text-red {
+  text-shadow: var(--neon-text-red);
+}
+
+/* Fade in animation */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Slide in from right */
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.slide-in-right {
+  animation: slideInRight 0.25s ease-out;
+}
+
+/* Slide out to right */
+@keyframes slideOutRight {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+.slide-out-right {
+  animation: slideOutRight 0.25s ease-in;
+}
+
+/* Page transition (subtle scroll reveal per skill motion dial 3) */
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.page-enter {
+  animation: pageEnter 0.35s ease-out;
+}
+
+/* Threat level gauge animation */
+@keyframes gaugeFill {
+  from { stroke-dashoffset: 283; }
+}
+
+.gauge-fill {
+  animation: gaugeFill 1s ease-out forwards;
+}
+
+/* Blinking cursor for loading text */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.blink-cursor::after {
+  content: '_';
+  animation: blink 1s step-end infinite;
+}
+
+/* Hover lift effect */
+.hover-lift {
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Shimmer loading effect */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-card) 25%,
+    var(--shimmer-highlight, rgba(0, 255, 65, 0.08)) 50%,
+    var(--bg-card) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+:root[data-theme="dark"] {
+  --shimmer-highlight: rgba(230, 0, 0, 0.08);
+}
+
+:root[data-theme="light"] {
+  --shimmer-highlight: rgba(230, 0, 0, 0.06);
+}

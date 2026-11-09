@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Ghost CTI Dashboard — Real-time Cyber Threat Intelligence Platform" />
+    <meta name="theme-color" content="#000000" />
+    <title>Ghost CTI Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Skip-to-content link — visible on focus only */
+      .skip-link {
+        position: absolute;
+        top: -100%;
+        left: var(--space-4, 16px);
+        z-index: 99999;
+        padding: 8px 16px;
+        background: var(--accent-cyan, #00ff41);
+        color: #000;
+        font-weight: 700;
+        font-size: 14px;
+        border-radius: 4px;
+        text-decoration: none;
+        transition: top 0.15s;
+      }
+      .skip-link:focus {
+        top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <script>window.global = window;</script>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,39 @@
+# SENTINEL CTI Dashboard - Application Configuration Example
+# Copy this file to application.yml and fill in your actual values
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: sentinel-cti-dashboard
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+opencti:
+  url: http://localhost:8080  # OpenCTI platform URL
+  token: ${OPENCTI_TOKEN:}    # OpenCTI API token (set via environment variable)
+
+wazuh:
+  url: https://localhost:55000  # Wazuh API URL
+  username: ${WAZUH_USERNAME:wazuh-wui}  # Wazuh API username
+  password: ${WAZUH_PASSWORD:}  # Wazuh API password (set via environment variable)
+
+sentinel:
+  api-key: ${SENTINEL_API_KEY:sentinel-dashboard-key-2024}  # API key for dashboard authentication
+  alert-poll-interval: 5000   # Interval in ms for polling Wazuh for new alerts
+  alert-streaming-enabled: true  # Enable/disable real-time alert streaming via WebSocket
+
+cors:
+  allowed-origin: http://localhost:5173  # Frontend dev server URL
+
+sync:
+  script-path: sync/sync-intel.ps1  # Path to the IOC sync PowerShell script
+
+logging:
+  level:
+    com.sentinel: INFO
+    org.springframework.web: WARN
+    org.springframework.security: WARN

@@ -1,0 +1,26 @@
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Build artifacts
+backend/target/
+backend/backend.log
+frontend/dist/
+frontend/node_modules/
+
+# Data
+*.db
+data/
+
+# Backups (DB snapshots + API baselines — machine-specific, do not commit)
+backups/
+
+# Tooling / agent state
+.codeartsdoer/
+.arts/
+ui-ux-skill/
+
+# IDE
+.idea/
+.vscode/

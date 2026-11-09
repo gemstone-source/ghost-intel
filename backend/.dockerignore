@@ -1,0 +1,8 @@
+target/
+data/
+*.log
+.git
+.gitignore
+.idea/
+*.iml
+backend.log

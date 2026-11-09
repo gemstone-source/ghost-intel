@@ -1,0 +1,35 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: sentinel-cti-dashboard
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+  datasource:
+    url: jdbc:h2:file:./data/sentinel-news;MODE=LEGACY
+    driver-class-name: org.h2.Driver
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate.format_sql: false
+
+sentinel:
+  api-key: ${SENTINEL_API_KEY}
+  news:
+    refresh-interval: 900000
+
+cors:
+  allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
+
+logging:
+  level:
+    com.sentinel: INFO
+    org.springframework.web: WARN
+    org.springframework.security: WARN
