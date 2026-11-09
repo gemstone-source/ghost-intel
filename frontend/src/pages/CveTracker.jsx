@@ -37,6 +37,8 @@ function CveTracker() {
   const [sort, setSort] = useState('cvss');
   const [page, setPage] = useState(1);
   const [enriching, setEnriching] = useState(false);
+  const [cveRelevance, setCveRelevance] = useState({});
+  const [relevantOnly, setRelevantOnly] = useState(false);
   const pageSize = 25;
 
   const fetchCves = useCallback(async () => {
@@ -50,6 +52,16 @@ function CveTracker() {
       const { data } = await apiClient.get('/api/cves', params);
       setCves(data.items || []);
       setTotalCount(data.totalCount || 0);
+      const items = data.items || [];
+      if (items.length > 0) {
+        try {
+          const ids = items.map((c) => c.id).join(',');
+          const { data: rel } = await apiClient.get('/api/watchlist/match-cves', { ids });
+          setCveRelevance(rel || {});
+        } catch {
+          setCveRelevance({});
+        }
+      }
     } catch (err) {
       setError(err.message || 'Failed to fetch CVEs');
     } finally {
@@ -151,6 +163,11 @@ function CveTracker() {
           Has PoC
         </label>
 
+        <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer', fontSize: 'var(--text-sm)', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
+          <input type="checkbox" checked={relevantOnly} onChange={(e) => { setRelevantOnly(e.target.checked); setPage(1); }} />
+          Relevant to us
+        </label>
+
         <select
           value={sort}
           onChange={(e) => { setSort(e.target.value); setPage(1); }}
@@ -180,6 +197,10 @@ function CveTracker() {
         <div style={{ textAlign: 'center', padding: 'var(--space-8)', color: 'var(--text-muted)' }}>
           No CVEs found. CVEs are extracted from articles automatically — try refreshing feeds.
         </div>
+      ) : relevantOnly && !cves.some((c) => cveRelevance[c.id]) ? (
+        <div style={{ textAlign: 'center', padding: 'var(--space-8)', color: 'var(--text-muted)' }}>
+          No CVEs on this page match your watchlist. Try adding watchlist entries or checking other pages.
+        </div>
       ) : (
         <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
@@ -196,7 +217,7 @@ function CveTracker() {
               </tr>
             </thead>
             <tbody>
-              {cves.map((cve) => {
+              {cves.filter((c) => !relevantOnly || cveRelevance[c.id]).map((cve) => {
                 const sevColor = SEVERITY_COLORS[cve.cvssSeverity] || '#888';
                 const sevBg = SEVERITY_BG[cve.cvssSeverity] || 'transparent';
                 return (
@@ -211,7 +232,25 @@ function CveTracker() {
                     onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                   >
                     <td style={{ ...tdStyle, fontFamily: 'var(--font-mono)', color: 'var(--accent-cyan)', fontWeight: 600 }}>
-                      {cve.id}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                        <span>{cve.id}</span>
+                        {cveRelevance[cve.id] && (
+                          <span
+                            title={`Matches watchlist: ${cveRelevance[cve.id]}`}
+                            style={{
+                              padding: '1px var(--space-2)',
+                              borderRadius: 'var(--radius-sm)',
+                              backgroundColor: 'rgba(78,205,196,0.15)',
+                              color: '#4ecdc4',
+                              fontSize: '10px',
+                              fontWeight: 600,
+                              cursor: 'help',
+                            }}
+                          >
+                            Relevant
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td style={tdStyle}>
                       {cve.cvssScore != null ? cve.cvssScore.toFixed(1) : '—'}

@@ -38,12 +38,24 @@ function DashboardOverview() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [articleRelevance, setArticleRelevance] = useState({});
+  const [relevantOnly, setRelevantOnly] = useState(false);
 
   const fetchOverview = useCallback(async () => {
     try {
       const { data: overview } = await apiClient.get('/api/dashboard/overview');
       setData(overview);
       setError(null);
+      const recent = overview?.recentArticles || [];
+      if (recent.length > 0) {
+        try {
+          const ids = recent.map((a) => a.id).join(',');
+          const { data: rel } = await apiClient.get('/api/watchlist/match-articles', { ids });
+          setArticleRelevance(rel || {});
+        } catch {
+          setArticleRelevance({});
+        }
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -92,11 +104,30 @@ function DashboardOverview() {
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-6)', marginBottom: 'var(--space-6)' }}>
         <div>
-          <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 600, color: 'var(--text-primary)', marginBottom: 'var(--space-4)' }}>
-            Recent Articles
-          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', marginBottom: 'var(--space-4)' }}>
+            <h2 style={{ fontSize: 'var(--text-lg)', fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
+              Recent Articles
+            </h2>
+            <button
+              onClick={() => setRelevantOnly(!relevantOnly)}
+              style={{
+                padding: '2px var(--space-2)',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid',
+                borderColor: relevantOnly ? 'var(--accent-green)' : 'var(--border-primary)',
+                backgroundColor: relevantOnly ? 'rgba(78,205,196,0.1)' : 'transparent',
+                color: relevantOnly ? 'var(--accent-green)' : 'var(--text-secondary)',
+                cursor: 'pointer',
+                fontSize: 'var(--text-xs)',
+                fontFamily: 'var(--font-mono)',
+                fontWeight: 600,
+              }}
+            >
+              Relevant to us
+            </button>
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-            {recentArticles.map((article) => {
+            {recentArticles.filter((a) => !relevantOnly || articleRelevance[a.id]).map((article) => {
               const color = SOURCE_COLORS[article.source] || '#888';
               return (
                 <div
@@ -140,6 +171,23 @@ function DashboardOverview() {
                     }}>
                       {article.source}
                     </span>
+                    {articleRelevance[article.id] && (
+                      <span
+                        title={`Matches watchlist: ${articleRelevance[article.id]}`}
+                        style={{
+                          padding: '2px var(--space-2)',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'rgba(78,205,196,0.15)',
+                          color: '#4ecdc4',
+                          fontSize: 'var(--text-xs)',
+                          fontFamily: 'var(--font-mono)',
+                          fontWeight: 600,
+                          cursor: 'help',
+                        }}
+                      >
+                        Relevant
+                      </span>
+                    )}
                     <span style={{ color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>
                       {formatTimeAgo(article.publishedAt)}
                     </span>

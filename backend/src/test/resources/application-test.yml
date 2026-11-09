@@ -48,6 +48,21 @@ sentinel:
         enabled: false
       metasploit:
         enabled: false
+    watchlist:
+      enabled: true
+      alerts-enabled: false
+      default-entries: []
+    alerts:
+      enabled: true
+      check-interval-ms: 999999999
+      webhook:
+        enabled: false
+      telegram:
+        enabled: false
+      slack:
+        enabled: false
+      email:
+        enabled: false
 
 cors:
   allowed-origin: http://localhost:8080

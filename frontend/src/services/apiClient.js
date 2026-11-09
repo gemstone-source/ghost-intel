@@ -187,6 +187,20 @@ async function post(path, body = {}, requestOptions = {}) {
   return request(path, { method: 'POST', body }, requestOptions);
 }
 
-const apiClient = { get, post, request };
+/**
+ * PUT request.
+ */
+async function put(path, body = {}, requestOptions = {}) {
+  return request(path, { method: 'PUT', body }, requestOptions);
+}
+
+/**
+ * DELETE request.
+ */
+async function del(path, requestOptions = {}) {
+  return request(path, { method: 'DELETE' }, requestOptions);
+}
+
+const apiClient = { get, post, put, del, request };
 
 export default apiClient;

@@ -67,6 +67,8 @@ function SecurityNews() {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [articleCves, setArticleCves] = useState({});
   const [articlePocs, setArticlePocs] = useState({});
+  const [articleRelevance, setArticleRelevance] = useState({});
+  const [relevantOnly, setRelevantOnly] = useState(false);
   const pageSize = 20;
 
   useEffect(() => {
@@ -87,6 +89,7 @@ function SecurityNews() {
       setTotalCount(data.totalCount || 0);
       fetchCveBadges(data.items || []);
       fetchPocBadges(data.items || []);
+      fetchRelevanceBadges(data.items || []);
     } catch (err) {
       setError(err.message || 'Failed to fetch news');
     } finally {
@@ -127,6 +130,17 @@ function SecurityNews() {
       setArticlePocs(data || {});
     } catch (err) {
       setArticlePocs({});
+    }
+  };
+
+  const fetchRelevanceBadges = async (items) => {
+    if (!items || items.length === 0) return;
+    try {
+      const ids = items.map((a) => a.id).join(',');
+      const { data } = await apiClient.get('/api/watchlist/match-articles', { ids });
+      setArticleRelevance(data || {});
+    } catch (err) {
+      setArticleRelevance({});
     }
   };
 
@@ -253,7 +267,25 @@ function SecurityNews() {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-5)', flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 'var(--space-2)', marginBottom: 'var(--space-5)', flexWrap: 'wrap', alignItems: 'center' }}>
+        <button
+          onClick={() => setRelevantOnly(!relevantOnly)}
+          style={{
+            padding: 'var(--space-1) var(--space-3)',
+            borderRadius: 'var(--radius-sm)',
+            border: '1px solid',
+            borderColor: relevantOnly ? 'var(--accent-green)' : 'var(--border-primary)',
+            backgroundColor: relevantOnly ? 'rgba(78,205,196,0.1)' : 'transparent',
+            color: relevantOnly ? 'var(--accent-green)' : 'var(--text-secondary)',
+            cursor: 'pointer',
+            fontSize: 'var(--text-xs)',
+            fontFamily: 'var(--font-mono)',
+            fontWeight: 600,
+          }}
+        >
+          Relevant to us
+        </button>
+        <span style={{ color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>|</span>
         <button
           onClick={() => handleSourceChange('')}
           style={{
@@ -309,9 +341,13 @@ function SecurityNews() {
             ? `No articles found matching "${debouncedSearch}". Try a different search term.`
             : 'No articles found. Try refreshing the feeds.'}
         </div>
+      ) : relevantOnly && !articles.some((a) => articleRelevance[a.id]) ? (
+        <div style={{ textAlign: 'center', padding: 'var(--space-8)', color: 'var(--text-muted)' }}>
+          No articles match your watchlist on this page. Try adding watchlist entries or checking other pages.
+        </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
-          {articles.map((article) => {
+          {articles.filter((a) => !relevantOnly || articleRelevance[a.id]).map((article) => {
             const color = SOURCE_COLORS[article.source] || '#888';
             return (
               <div
@@ -380,6 +416,23 @@ function SecurityNews() {
                   >
                     {article.source}
                   </span>
+                  {articleRelevance[article.id] && (
+                    <span
+                      title={`Matches watchlist: ${articleRelevance[article.id]}`}
+                      style={{
+                        padding: '2px var(--space-2)',
+                        borderRadius: 'var(--radius-sm)',
+                        backgroundColor: 'rgba(78,205,196,0.15)',
+                        color: '#4ecdc4',
+                        fontSize: 'var(--text-xs)',
+                        fontFamily: 'var(--font-mono)',
+                        fontWeight: 600,
+                        cursor: 'help',
+                      }}
+                    >
+                      Relevant
+                    </span>
+                  )}
                   {articleCves[article.id]?.map((cve, ci) => (
                     <span
                       key={ci}

@@ -71,6 +71,31 @@ sentinel:
       metasploit:
         enabled: ${POC_METASPLOIT_ENABLED:true}
         repo: rapid7/metasploit-framework
+    watchlist:
+      enabled: ${WATCHLIST_FEATURE_ENABLED:true}
+      alerts-enabled: ${WATCHLIST_ALERTS_ENABLED:true}
+      default-entries: OpenSSH, GitLab, Harbor, SonarQube, Wazuh, USSD
+    alerts:
+      enabled: ${ALERTS_FEATURE_ENABLED:true}
+      check-interval-ms: ${ALERTS_CHECK_INTERVAL_MS:300000}
+      webhook:
+        enabled: ${ALERT_WEBHOOK_ENABLED:false}
+        url: ${ALERT_WEBHOOK_URL:}
+      telegram:
+        enabled: ${ALERT_TELEGRAM_ENABLED:false}
+        bot-token: ${TELEGRAM_BOT_TOKEN:}
+        chat-id: ${TELEGRAM_CHAT_ID:}
+      slack:
+        enabled: ${ALERT_SLACK_ENABLED:false}
+        webhook-url: ${SLACK_WEBHOOK_URL:}
+      email:
+        enabled: ${ALERT_EMAIL_ENABLED:false}
+        smtp-host: ${SMTP_HOST:}
+        smtp-port: ${SMTP_PORT:587}
+        username: ${SMTP_USERNAME:}
+        password: ${SMTP_PASSWORD:}
+        from: ${SMTP_FROM:}
+        to: ${SMTP_TO:}
 
 cors:
   allowed-origin: ${CORS_ALLOWED_ORIGIN:http://localhost:5173}
