@@ -98,9 +98,6 @@ function DashboardOverview() {
         <MetricCard label="Articles This Week" value={metrics.articlesThisWeek} icon="📊" />
       </div>
 
-      <div style={{ marginBottom: 'var(--space-6)' }}>
-        <MetricCard label="PoCs Found This Week" value={data?.pocsThisWeek ?? 0} icon="⚡" />
-      </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-6)', marginBottom: 'var(--space-6)' }}>
         <div>

@@ -25,56 +25,10 @@ sentinel:
   news:
     refresh-interval: 900000
   features:
-    cve:
-      enabled: ${CVE_FEATURE_ENABLED:true}
-      extraction:
-        enabled: ${CVE_EXTRACTION_ENABLED:true}
-        batch-size: 50
-        interval-ms: 300000
-      nvd:
-        enabled: ${NVD_ENABLED:true}
-        base-url: https://services.nvd.nist.gov/rest/v2.0/cves
-        api-key: ${NVD_API_KEY:}
-        cache-ttl-hours: 24
-        request-delay-ms: 6000
-        batch-size: 20
-      epss:
-        enabled: ${EPSS_ENABLED:true}
-        all-url: https://epss.cybersecurity.com/api/v1/all
-        single-url: https://epss.cybersecurity.com/api/v1
-        refresh-cron: "0 0 6 * * ?"
-      kev:
-        enabled: ${KEV_ENABLED:true}
-        url: https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json
-        refresh-cron: "0 30 6 * * ?"
-    poc:
-      enabled: ${POC_FEATURE_ENABLED:true}
-      discovery:
-        enabled: ${POC_DISCOVERY_ENABLED:true}
-        batch-size: 20
-        interval-ms: 1800000
-      exploit-db:
-        enabled: ${POC_EXPLOIT_DB_ENABLED:true}
-      nvd:
-        enabled: ${POC_NVD_ENABLED:true}
-        base-url: https://services.nvd.nist.gov/rest/v2.0/cves
-        api-key: ${NVD_API_KEY:}
-        request-delay-ms: 6000
-      github:
-        enabled: ${POC_GITHUB_ENABLED:true}
-        token: ${GITHUB_TOKEN:}
-        min-stars: 1
-        max-results: 5
-      nuclei:
-        enabled: ${POC_NUCLEI_ENABLED:true}
-        repo: projectdiscovery/nuclei-templates
-      metasploit:
-        enabled: ${POC_METASPLOIT_ENABLED:true}
-        repo: rapid7/metasploit-framework
     watchlist:
       enabled: ${WATCHLIST_FEATURE_ENABLED:true}
       alerts-enabled: ${WATCHLIST_ALERTS_ENABLED:true}
-      default-entries: OpenSSH, GitLab, Harbor, SonarQube, Wazuh, USSD
+      default-entries: OpenSSH, GitLab, Harbor, SonarQube, USSD
     alerts:
       enabled: ${ALERTS_FEATURE_ENABLED:true}
       check-interval-ms: ${ALERTS_CHECK_INTERVAL_MS:300000}

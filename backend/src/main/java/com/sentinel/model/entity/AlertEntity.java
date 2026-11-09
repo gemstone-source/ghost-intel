@@ -12,8 +12,7 @@ import java.util.Objects;
  * <p>Alert types:
  * <ul>
  *   <li>{@code WATCHLIST_MATCH} — a new article matched a watchlist keyword</li>
- *   <li>{@code KEV_ADDITION} — a CVE was newly added to CISA KEV</li>
- *   <li>{@code POC_WATCHLIST} — a new PoC was found for a watchlist-relevant CVE</li>
+ *   <li>{@code TEST} — a manually triggered test alert</li>
  * </ul>
  *
  * <p>Additive table created by Hibernate {@code ddl-auto: update}.

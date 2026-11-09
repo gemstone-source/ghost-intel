@@ -122,7 +122,7 @@ function Watchlist() {
         </h1>
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', marginBottom: 'var(--space-5)' }}>
-        Keywords and products to watch. Articles and CVEs matching these terms are flagged as "Relevant" and can trigger alerts.
+        Keywords and products to watch. Articles matching these terms are flagged as "Relevant" and can trigger alerts.
       </p>
 
       {error && (
@@ -180,7 +180,7 @@ function Watchlist() {
         <LoadingSpinner />
       ) : entries.length === 0 ? (
         <div style={{ textAlign: 'center', padding: 'var(--space-8)', color: 'var(--text-muted)' }}>
-          No watchlist entries yet. Add keywords above to start tracking relevant articles and CVEs.
+          No watchlist entries yet. Add keywords above to start tracking relevant articles.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>

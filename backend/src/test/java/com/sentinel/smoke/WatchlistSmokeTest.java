@@ -1,6 +1,6 @@
 package com.sentinel.smoke;
 
-import com.sentinel.model.entity.CveEntity;
+
 import com.sentinel.model.entity.NewsArticleEntity;
 import com.sentinel.model.entity.WatchlistEntryEntity;
 import com.sentinel.repository.*;
@@ -17,8 +17,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Smoke tests for the Watchlist endpoints (/api/watchlist/**).
- * Seeds the in-memory H2 with a watchlist entry, a matching article,
- * and a matching CVE, then verifies CRUD and match contracts.
+ * Seeds the in-memory H2 with a watchlist entry and a matching article,
+ * then verifies CRUD and match contracts.
  */
 @DisplayName("Watchlist smoke tests")
 class WatchlistSmokeTest extends SmokeTestBase {
@@ -29,19 +29,15 @@ class WatchlistSmokeTest extends SmokeTestBase {
     @Autowired
     private NewsArticleRepository newsArticleRepository;
 
-    @Autowired
-    private CveRepository cveRepository;
-
     private static final String MATCHING_ARTICLE_ID = "art-watch-1";
     private static final String NON_MATCHING_ARTICLE_ID = "art-watch-2";
-    private static final String MATCHING_CVE_ID = "CVE-2026-7777";
 
     @BeforeEach
     void seedWatchlistData() {
         stubNewsService();
         watchlistRepository.deleteAll();
         newsArticleRepository.deleteAll();
-        cveRepository.deleteAll();
+
 
         Instant now = Instant.now();
 
@@ -57,11 +53,6 @@ class WatchlistSmokeTest extends SmokeTestBase {
             "The Hacker News", "author2", now, "news", now
         ));
 
-        CveEntity cve = new CveEntity(MATCHING_CVE_ID);
-        cve.setDescription("OpenSSH remote code execution flaw");
-        cve.setCvssScore(9.8);
-        cve.setCvssSeverity("CRITICAL");
-        cveRepository.save(cve);
     }
 
     @Nested
@@ -225,40 +216,4 @@ class WatchlistSmokeTest extends SmokeTestBase {
         }
     }
 
-    @Nested
-    @DisplayName("GET /api/watchlist/match-cves — batch match")
-    class MatchCves {
-
-        @Test
-        @DisplayName("returns matching CVE IDs keyed to keyword")
-        void returnsMatches() throws Exception {
-            mockMvc.perform(post("/api/watchlist")
-                    .header(API_KEY_HEADER, API_KEY)
-                    .contentType("application/json")
-                    .content("{\"keyword\":\"OpenSSH\"}"))
-                .andExpect(status().isOk());
-
-            String body = mockMvc.perform(get("/api/watchlist/match-cves")
-                    .param("ids", MATCHING_CVE_ID)
-                    .header(API_KEY_HEADER, API_KEY))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-
-            var root = parseJson(body);
-            assert root.has(MATCHING_CVE_ID) : "matching CVE should be present";
-            assert "OpenSSH".equals(root.get(MATCHING_CVE_ID).asText()) : "keyword match";
-        }
-
-        @Test
-        @DisplayName("returns empty map for non-matching CVE")
-        void returnsEmptyForNoMatch() throws Exception {
-            String body = mockMvc.perform(get("/api/watchlist/match-cves")
-                    .param("ids", "CVE-9999-0000")
-                    .header(API_KEY_HEADER, API_KEY))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-
-            assert parseJson(body).isObject() && parseJson(body).size() == 0 : "should be empty";
-        }
-    }
 }

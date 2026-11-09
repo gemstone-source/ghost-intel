@@ -6,6 +6,5 @@ import java.util.Map;
 public record DashboardOverview(
     DashboardMetrics metrics,
     List<SecurityNewsArticle> recentArticles,
-    Map<String, Integer> articlesBySource,
-    int pocsThisWeek
+    Map<String, Integer> articlesBySource
 ) {}

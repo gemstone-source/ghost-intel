@@ -27,7 +27,7 @@ class AlertSmokeTest extends SmokeTestBase {
     private AlertRepository alertRepository;
 
     private static final String SEED_ALERT_ID = "alert-seed-1";
-    private static final String SEED_ALERT_ID_2 = "alert-seed-2";
+
 
     @BeforeEach
     void seedAlertData() {
@@ -43,12 +43,6 @@ class AlertSmokeTest extends SmokeTestBase {
             "ARTICLE", "art-1", now, false, null
         ));
 
-        alertRepository.save(new AlertEntity(
-            SEED_ALERT_ID_2, "KEV_ADDITION", "fp-2",
-            "New KEV entry: CVE-2026-1234",
-            "CVE-2026-1234 has been added to CISA KEV.",
-            "CVE", "CVE-2026-1234", now.minusSeconds(3600), true, null
-        ));
     }
 
     @Nested
@@ -65,21 +59,21 @@ class AlertSmokeTest extends SmokeTestBase {
 
             var root = parseJson(body);
             assert root.isArray() : "should be array";
-            assert root.size() == 2 : "should have 2 alerts";
+            assert root.size() == 1 : "should have 1 alert";
         }
 
         @Test
         @DisplayName("filters by type")
         void filtersByType() throws Exception {
             String body = mockMvc.perform(get("/api/alerts")
-                    .param("type", "KEV_ADDITION")
+                    .param("type", "WATCHLIST_MATCH")
                     .header(API_KEY_HEADER, API_KEY))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
             var root = parseJson(body);
-            assert root.size() == 1 : "should have 1 KEV alert";
-            assert "KEV_ADDITION".equals(root.get(0).get("type").asText()) : "type";
+            assert root.size() == 1 : "should have 1 WATCHLIST_MATCH alert";
+            assert "WATCHLIST_MATCH".equals(root.get(0).get("type").asText()) : "type";
         }
 
         @Test
@@ -134,7 +128,7 @@ class AlertSmokeTest extends SmokeTestBase {
                 .andExpect(jsonPath("$.acknowledged").value(true));
 
             assert alertRepository.findById(SEED_ALERT_ID).orElseThrow().isAcknowledged();
-            assert alertRepository.findById(SEED_ALERT_ID_2).orElseThrow().isAcknowledged();
+
         }
     }
 

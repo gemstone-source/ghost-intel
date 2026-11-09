@@ -3,7 +3,8 @@ package com.sentinel.service;
 import com.sentinel.config.AlertFeatureProperties;
 import com.sentinel.model.dto.AlertDto;
 import com.sentinel.model.entity.AlertEntity;
-import com.sentinel.repository.*;
+import com.sentinel.repository.AlertRepository;
+import com.sentinel.repository.NewsArticleRepository;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,7 +22,7 @@ import java.util.stream.Collectors;
 /**
  * Manages alerts: fires, deduplicates, and delivers to configured channels
  * (webhook, Telegram, Slack, email). Also runs a scheduled job that checks
- * for new watchlist matches, KEV additions, and PoCs for watchlist CVEs.
+ * for new watchlist matches.
  *
  * <p>Deduplication: each alert has a unique fingerprint. Before firing,
  * the service checks if an alert with the same fingerprint already exists.
@@ -38,18 +39,12 @@ public class AlertService {
     private final WebClient webClient;
     private final AlertRepository alertRepository;
     private final NewsArticleRepository newsArticleRepository;
-    private final CveRepository cveRepository;
-    private final PoCRepository pocRepository;
-    private final ArticleCveRepository articleCveRepository;
     private final WatchlistService watchlistService;
     private final AlertFeatureProperties props;
 
     public AlertService(WebClient.Builder webClientBuilder,
                         AlertRepository alertRepository,
                         NewsArticleRepository newsArticleRepository,
-                        CveRepository cveRepository,
-                        PoCRepository pocRepository,
-                        ArticleCveRepository articleCveRepository,
                         WatchlistService watchlistService,
                         AlertFeatureProperties props) {
         this.webClient = webClientBuilder
@@ -57,9 +52,6 @@ public class AlertService {
             .build();
         this.alertRepository = alertRepository;
         this.newsArticleRepository = newsArticleRepository;
-        this.cveRepository = cveRepository;
-        this.pocRepository = pocRepository;
-        this.articleCveRepository = articleCveRepository;
         this.watchlistService = watchlistService;
         this.props = props;
     }
@@ -187,8 +179,7 @@ public class AlertService {
         if (!isEnabled() || !watchlistService.isFeatureEnabled()) return;
         try {
             checkWatchlistMatches();
-            checkKevAdditions();
-            checkPocForWatchlistCves();
+
         } catch (Exception e) {
             log.warn("Scheduled alert check failed: {}", e.getMessage());
         }
@@ -216,47 +207,6 @@ public class AlertService {
         }
     }
 
-    private void checkKevAdditions() {
-        try {
-            var kevCves = cveRepository.findAll().stream()
-                .filter(c -> c.isKevFlag())
-                .toList();
-
-            for (var cve : kevCves) {
-                String fingerprint = "KEV_ADDITION:" + cve.getId();
-                if (alertRepository.existsByFingerprint(fingerprint)) continue;
-
-                String title = "New KEV entry: " + cve.getId();
-                String message = "CVE " + cve.getId() + " has been added to CISA Known Exploited Vulnerabilities.";
-                if (cve.getKevDueDate() != null) {
-                    message += "\nDue date: " + cve.getKevDueDate();
-                }
-                fireAlert("KEV_ADDITION", fingerprint, title, message, "CVE", cve.getId());
-            }
-        } catch (Exception e) {
-            log.debug("KEV addition check failed: {}", e.getMessage());
-        }
-    }
-
-    private void checkPocForWatchlistCves() {
-        try {
-            var allPocs = pocRepository.findAllOrderByFirstSeenDesc();
-            for (var poc : allPocs) {
-                if (!watchlistService.isCveRelevant(poc.getCveId())) continue;
-
-                String fingerprint = "POC_WATCHLIST:" + poc.getCveId() + ":" + poc.getId();
-                if (alertRepository.existsByFingerprint(fingerprint)) continue;
-
-                String title = "New PoC for watchlist CVE: " + poc.getCveId();
-                String message = "A new PoC has been discovered for " + poc.getCveId() +
-                    " (which matches your watchlist).\nSource: " + poc.getSource() +
-                    "\nURL: " + poc.getUrl();
-                fireAlert("POC_WATCHLIST", fingerprint, title, message, "POC", poc.getId());
-            }
-        } catch (Exception e) {
-            log.debug("PoC watchlist check failed: {}", e.getMessage());
-        }
-    }
 
     // --- API methods ---
 

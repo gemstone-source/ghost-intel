@@ -20,34 +20,7 @@ sentinel:
   news:
     refresh-interval: 999999999
   features:
-    cve:
-      enabled: true
-      extraction:
-        enabled: true
-        batch-size: 10
-        interval-ms: 999999999
-      nvd:
-        enabled: false
-      epss:
-        enabled: false
-      kev:
-        enabled: false
-    poc:
-      enabled: true
-      discovery:
-        enabled: false
-        batch-size: 5
-        interval-ms: 999999999
-      exploit-db:
-        enabled: false
-      nvd:
-        enabled: false
-      github:
-        enabled: false
-      nuclei:
-        enabled: false
-      metasploit:
-        enabled: false
+
     watchlist:
       enabled: true
       alerts-enabled: false

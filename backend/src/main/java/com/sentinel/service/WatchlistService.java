@@ -3,7 +3,8 @@ package com.sentinel.service;
 import com.sentinel.config.WatchlistFeatureProperties;
 import com.sentinel.model.dto.WatchlistEntryDto;
 import com.sentinel.model.entity.WatchlistEntryEntity;
-import com.sentinel.repository.*;
+import com.sentinel.repository.NewsArticleRepository;
+import com.sentinel.repository.WatchlistEntryRepository;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,8 +17,8 @@ import java.util.stream.Collectors;
 
 /**
  * Manages watchlist entries (keywords/products to watch) and provides
- * case-insensitive matching against article titles/descriptions and CVE
- * descriptions. All work is behind {@code sentinel.features.watchlist.*} flags.
+ * case-insensitive matching against article titles/descriptions.
+ * All work is behind {@code sentinel.features.watchlist.*} flags.
  *
  * <p>Matching is case-insensitive substring matching: an article is "relevant"
  * if its title or description contains any watchlist keyword or alias
@@ -30,21 +31,15 @@ public class WatchlistService {
 
     private final WatchlistEntryRepository watchlistRepository;
     private final NewsArticleRepository newsArticleRepository;
-    private final CveRepository cveRepository;
-    private final ArticleCveRepository articleCveRepository;
     private final WatchlistFeatureProperties props;
 
     private volatile List<WatchlistEntryEntity> entryCache = List.of();
 
     public WatchlistService(WatchlistEntryRepository watchlistRepository,
                             NewsArticleRepository newsArticleRepository,
-                            CveRepository cveRepository,
-                            ArticleCveRepository articleCveRepository,
                             WatchlistFeatureProperties props) {
         this.watchlistRepository = watchlistRepository;
         this.newsArticleRepository = newsArticleRepository;
-        this.cveRepository = cveRepository;
-        this.articleCveRepository = articleCveRepository;
         this.props = props;
     }
 
@@ -175,43 +170,6 @@ public class WatchlistService {
         return result;
     }
 
-    /**
-     * Batch check which CVEs match the watchlist (via description or linked article titles).
-     * Returns a map of cveId → matching keyword.
-     */
-    public Map<String, String> matchCves(List<String> cveIds) {
-        if (!props.isEnabled() || cveIds == null || cveIds.isEmpty()) return Map.of();
-        Map<String, String> result = new HashMap<>();
-        for (String cveId : cveIds) {
-            try {
-                var cve = cveRepository.findById(cveId);
-                if (cve.isEmpty()) continue;
-                String matched = matchText(cve.get().getDescription());
-                if (matched == null) {
-                    List<String> articleIds = articleCveRepository.findArticleIdsByCveId(cveId);
-                    for (String articleId : articleIds) {
-                        var article = newsArticleRepository.findById(articleId);
-                        if (article.isEmpty()) continue;
-                        matched = matchText(article.get().getTitle());
-                        if (matched == null) matched = matchText(article.get().getDescription());
-                        if (matched != null) break;
-                    }
-                }
-                if (matched != null) result.put(cveId, matched);
-            } catch (Exception e) {
-                log.debug("Failed to match CVE {}: {}", cveId, e.getMessage());
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Check if a CVE is relevant to the watchlist.
-     */
-    public boolean isCveRelevant(String cveId) {
-        Map<String, String> matches = matchCves(List.of(cveId));
-        return matches.containsKey(cveId);
-    }
 
     // --- helpers ---
 

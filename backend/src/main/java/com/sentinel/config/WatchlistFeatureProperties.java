@@ -12,7 +12,7 @@ public class WatchlistFeatureProperties {
 
     private boolean enabled = true;
     private boolean alertsEnabled = true;
-    private String[] defaultEntries = {"OpenSSH", "GitLab", "Harbor", "SonarQube", "Wazuh", "USSD"};
+    private String[] defaultEntries = {"OpenSSH", "GitLab", "Harbor", "SonarQube", "USSD"};
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }

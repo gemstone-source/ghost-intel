@@ -5,8 +5,7 @@ import { Bell, Check } from '../lib/icons';
 
 const TYPE_COLORS = {
   WATCHLIST_MATCH: '#4ecdc4',
-  KEV_ADDITION: '#ff0033',
-  POC_WATCHLIST: '#ff8800',
+
   TEST: '#a8e6cf',
 };
 
@@ -133,7 +132,7 @@ function Alerts() {
         </div>
       </div>
       <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', marginBottom: 'var(--space-5)' }}>
-        Alert history for watchlist matches, KEV additions, and PoCs for watchlist CVEs.
+        Alert history for watchlist keyword matches in security news articles.
       </p>
 
       {error && (
@@ -158,8 +157,7 @@ function Alerts() {
         >
           <option value="">All types</option>
           <option value="WATCHLIST_MATCH">Watchlist Match</option>
-          <option value="KEV_ADDITION">KEV Addition</option>
-          <option value="POC_WATCHLIST">PoC for Watchlist CVE</option>
+
           <option value="TEST">Test</option>
         </select>
         <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer', fontSize: 'var(--text-sm)', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>
@@ -172,7 +170,7 @@ function Alerts() {
         <LoadingSpinner />
       ) : alerts.length === 0 ? (
         <div style={{ textAlign: 'center', padding: 'var(--space-8)', color: 'var(--text-muted)' }}>
-          No alerts yet. Alerts fire automatically when watchlist keywords match new articles, when CVEs are added to CISA KEV, or when PoCs are found for watchlist CVEs.
+          No alerts yet. Alerts fire automatically when watchlist keywords match new articles.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>

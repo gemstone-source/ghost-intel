@@ -11,7 +11,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * REST API for the Watchlist — CRUD entries and batch-match articles/CVEs.
+ * REST API for the Watchlist — CRUD entries and batch-match articles.
  * All endpoints sit under {@code /api/watchlist} and require API-key auth.
  */
 @RestController
@@ -78,19 +78,4 @@ public class WatchlistController {
             .body(watchlistService.matchArticles(articleIds));
     }
 
-    @GetMapping("/match-cves")
-    public ResponseEntity<Map<String, String>> matchCves(@RequestParam String ids) {
-        if (ids == null || ids.isBlank()) {
-            return ResponseEntity.ok(Map.of());
-        }
-        List<String> cveIds = Arrays.stream(ids.split(","))
-            .map(String::trim)
-            .map(String::toUpperCase)
-            .filter(s -> !s.isEmpty())
-            .limit(MAX_BATCH_IDS)
-            .collect(Collectors.toList());
-        return ResponseEntity.ok()
-            .header("Cache-Control", "no-store, no-cache, must-revalidate")
-            .body(watchlistService.matchCves(cveIds));
-    }
 }
