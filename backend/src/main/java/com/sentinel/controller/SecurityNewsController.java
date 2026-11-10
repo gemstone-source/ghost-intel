@@ -115,6 +115,22 @@ public class SecurityNewsController {
             .body(result);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<SecurityNewsArticle> getArticle(@PathVariable String id) {
+        if (id == null || id.isBlank()) {
+            throw new IllegalArgumentException("Article ID must not be blank");
+        }
+        if (id.length() > MAX_ID_LENGTH) {
+            throw new IllegalArgumentException("Article ID must not exceed " + MAX_ID_LENGTH + " characters");
+        }
+
+        return newsService.getArticleById(id)
+            .map(article -> ResponseEntity.ok()
+                .header("Cache-Control", "no-store, no-cache, must-revalidate")
+                .body(article))
+            .orElseThrow(() -> new IllegalArgumentException("Article not found: " + id));
+    }
+
     @GetMapping("/{id}/content")
     public ResponseEntity<ArticleContent> getArticleContent(@PathVariable String id) {
         if (id == null || id.isBlank()) {

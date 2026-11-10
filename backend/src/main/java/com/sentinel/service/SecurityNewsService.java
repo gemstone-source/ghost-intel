@@ -29,6 +29,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.*;
+
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Collectors;
@@ -804,6 +805,12 @@ public class SecurityNewsService {
 
     public List<SecurityNewsArticle> getAllArticles() {
         return new ArrayList<>(articleCache);
+    }
+
+    public Optional<SecurityNewsArticle> getArticleById(String id) {
+        return articleCache.stream()
+            .filter(a -> a.id().equals(id))
+            .findFirst();
     }
 
     private record FeedSource(String name, String url) {}

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import LoadingSpinner from '../components/LoadingSpinner';
+import NewsReader from '../components/NewsReader';
 import { Bell, Check, ArrowUpRight } from '../lib/icons';
 
 const TYPE_COLORS = {
@@ -25,7 +25,6 @@ function formatTimeAgo(timestamp) {
 }
 
 function Alerts() {
-  const navigate = useNavigate();
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -33,6 +32,7 @@ function Alerts() {
   const [unacknowledgedOnly, setUnacknowledgedOnly] = useState(false);
   const [testing, setTesting] = useState(false);
   const [acknowledgingAll, setAcknowledgingAll] = useState(false);
+  const [selectedArticle, setSelectedArticle] = useState(null);
 
   const fetchAlerts = useCallback(async () => {
     try {
@@ -86,6 +86,16 @@ function Alerts() {
       setError(err.message || 'Failed to send test alert');
     } finally {
       setTesting(false);
+    }
+  };
+
+  const handleAlertClick = async (alert) => {
+    if (alert.entityType !== 'ARTICLE' || !alert.entityId) return;
+    try {
+      const { data } = await apiClient.get(`/api/news/${alert.entityId}`);
+      setSelectedArticle(data);
+    } catch {
+      setError('Failed to load article');
     }
   };
 
@@ -184,8 +194,8 @@ function Alerts() {
                 key={alert.id}
                 role={hasArticle ? 'button' : undefined}
                 tabIndex={hasArticle ? 0 : undefined}
-                onClick={hasArticle ? () => navigate('/news') : undefined}
-                onKeyDown={hasArticle ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/news'); } } : undefined}
+                onClick={hasArticle ? () => handleAlertClick(alert) : undefined}
+                onKeyDown={hasArticle ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAlertClick(alert); } } : undefined}
                 style={{
                   padding: 'var(--space-4)',
                   backgroundColor: alert.acknowledged ? 'var(--bg-secondary)' : 'var(--bg-tertiary)',
@@ -301,6 +311,10 @@ function Alerts() {
             );
           })}
         </div>
+      )}
+
+      {selectedArticle && (
+        <NewsReader article={selectedArticle} onClose={() => setSelectedArticle(null)} />
       )}
     </div>
   );
