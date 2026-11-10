@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 import LoadingSpinner from '../components/LoadingSpinner';
-import { Bell, Check } from '../lib/icons';
+import { Bell, Check, ArrowUpRight } from '../lib/icons';
 
 const TYPE_COLORS = {
   WATCHLIST_MATCH: '#4ecdc4',
@@ -24,6 +25,7 @@ function formatTimeAgo(timestamp) {
 }
 
 function Alerts() {
+  const navigate = useNavigate();
   const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -176,9 +178,14 @@ function Alerts() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
           {alerts.map((alert) => {
             const color = TYPE_COLORS[alert.type] || '#888';
+            const hasArticle = alert.entityType === 'ARTICLE' && alert.entityId;
             return (
               <div
                 key={alert.id}
+                role={hasArticle ? 'button' : undefined}
+                tabIndex={hasArticle ? 0 : undefined}
+                onClick={hasArticle ? () => navigate('/news') : undefined}
+                onKeyDown={hasArticle ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/news'); } } : undefined}
                 style={{
                   padding: 'var(--space-4)',
                   backgroundColor: alert.acknowledged ? 'var(--bg-secondary)' : 'var(--bg-tertiary)',
@@ -186,6 +193,8 @@ function Alerts() {
                   border: '1px solid var(--border-primary)',
                   borderLeft: `3px solid ${color}`,
                   opacity: alert.acknowledged ? 0.7 : 1,
+                  cursor: hasArticle ? 'pointer' : 'default',
+                  transition: 'all var(--transition-fast)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 'var(--space-3)' }}>
@@ -274,6 +283,19 @@ function Alerts() {
                   <span style={{ color: 'var(--text-muted)', fontSize: 'var(--text-xs)' }}>
                     {formatTimeAgo(alert.createdAt)}
                   </span>
+                  {hasArticle && (
+                    <span style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '2px',
+                      marginLeft: 'auto',
+                      color: 'var(--accent-cyan)',
+                      fontSize: 'var(--text-xs)',
+                      fontFamily: 'var(--font-mono)',
+                    }}>
+                      View article <ArrowUpRight size={12} weight="bold" />
+                    </span>
+                  )}
                 </div>
               </div>
             );
