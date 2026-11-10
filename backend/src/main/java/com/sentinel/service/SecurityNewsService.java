@@ -86,7 +86,9 @@ public class SecurityNewsService {
             new FeedSource("The Record", "https://therecord.media/feed"),
             new FeedSource("Schneier on Security", "https://www.schneier.com/feed/"),
             new FeedSource("Darknet", "https://www.darknet.org.uk/feed/"),
-            new FeedSource("Graham Cluley", "https://grahamcluley.com/feed/")
+            new FeedSource("Graham Cluley", "https://grahamcluley.com/feed/"),
+            new FeedSource("Snyk", "https://snyk.io/blog/feed/"),
+            new FeedSource("Red Hat", "https://www.redhat.com/en/rss/blog")
         );
     }
 
