@@ -8,5 +8,5 @@ MSYS_NO_PATHCONV=1 docker run --rm \
   -v "$DIR:/app" \
   -v sentinel-maven-cache:/root/.m2 \
   -w /app \
-  maven:3.9-eclipse-temurin-17 \
+  maven:3.9-eclipse-temurin-21 \
   mvn -B -e clean test "$@"
